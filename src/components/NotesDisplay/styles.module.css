@@ -67,6 +67,9 @@
 }
 
 .tabIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 16px;
 }
 
@@ -80,6 +83,7 @@
   background-color: var(--ifm-color-emphasis-200);
   padding: 2px 6px;
   border-radius: 10px;
+  transition: all 0.2s ease;
 }
 
 .tabButton.active .tabCount {
@@ -119,6 +123,9 @@
 }
 
 .folderIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 2rem;
 }
 
@@ -147,7 +154,7 @@
   }
 }
 
-/* 笔记卡片 */
+/* 笔记卡片 - 优化手机端点击 */
 .noteCard {
   background: var(--ifm-card-background-color, var(--ifm-background-color));
   border: 1px solid var(--ifm-color-emphasis-200);
@@ -159,6 +166,12 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  /* 手机端点击优化 */
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  user-select: none;
+  outline: none;
+  /* 确保触摸区域足够大 */
+  min-height: 44px;
 }
 
 @keyframes fadeInUp {
@@ -176,6 +189,18 @@
   transform: translateY(-4px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
   border-color: var(--ifm-color-emphasis-300);
+}
+
+/* 焦点样式保持可访问性 */
+.noteCard:focus {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+/* 点击反馈 */
+.noteCard:active {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
 }
 
 .noteHeader {
@@ -202,6 +227,17 @@
 .noteLink:hover {
   color: var(--ifm-color-primary);
   text-decoration: none;
+}
+
+/* 新增：标题文本样式（用于整卡点击时的标题） */
+.noteTitleText {
+  color: var(--ifm-heading-color);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.noteCard:hover .noteTitleText {
+  color: var(--ifm-color-primary);
 }
 
 .noteDate {
@@ -247,6 +283,7 @@
   color: var(--ifm-color-emphasis-600);
   border-radius: 12px;
   font-weight: 500;
+  transition: all 0.2s ease;
 }
 
 /* 空状态 */
@@ -257,8 +294,11 @@
 }
 
 .emptyIcon {
-  font-size: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 1rem;
+  font-size: 3rem;
 }
 
 .emptyState h3 {
@@ -270,6 +310,35 @@
 .emptyState p {
   margin: 0 0 1.5rem 0;
   font-size: 0.875rem;
+}
+
+/* SVG 图标样式 */
+.iconSvg {
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.folderIconLarge {
+  width: 24px;
+  height: 24px;
+}
+
+.emptyIconSvg {
+  width: 48px;
+  height: 48px;
+  color: var(--ifm-color-emphasis-400);
+}
+
+/* 确保图标在不同状态下的颜色变化 */
+.tabButton:hover .iconSvg {
+  color: var(--ifm-color-primary);
+}
+
+.tabButton.active .iconSvg {
+  color: var(--ifm-color-primary);
 }
 
 /* 原有样式保持 */
@@ -378,7 +447,7 @@
   transition: all 0.3s ease;
 }
 
-/* 响应式设计 */
+/* 响应式设计 - 手机端优化 */
 @media (max-width: 768px) {
   .notesContainer {
     padding: 0 0.5rem;
@@ -400,6 +469,20 @@
   
   .noteCard {
     padding: 1rem;
+    /* 手机端触摸优化 */
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.05);
+  }
+  
+  .noteCard:active {
+    background-color: var(--ifm-color-emphasis-100);
+    transform: translateY(0);
+  }
+  
+  .noteCard:hover {
+    /* 手机端禁用悬停效果 */
+    transform: none;
+    box-shadow: none;
+    border-color: var(--ifm-color-emphasis-200);
   }
   
   .noteTitle {
@@ -431,5 +514,71 @@
   
   .noteCard {
     padding: 0.875rem;
+    /* 小屏幕更明显的点击反馈 */
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.08);
+  }
+  
+  .noteCard:active {
+    background-color: var(--ifm-color-emphasis-200);
   }
 }
+
+/* 触摸设备专用样式 */
+@media (hover: none) and (pointer: coarse) {
+  .noteCard:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--ifm-color-emphasis-200);
+  }
+  
+  .noteCard:active {
+    background-color: var(--ifm-color-emphasis-100);
+    transform: scale(0.98);
+  }
+}
+
+/* 暗色主题优化 */
+[data-theme='dark'] .noteCard {
+  background: var(--ifm-card-background-color);
+  border-color: var(--ifm-color-emphasis-300);
+}
+
+[data-theme='dark'] .noteCard:hover {
+  border-color: var(--ifm-color-emphasis-400);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme='dark'] .tabButton:hover {
+  background-color: var(--ifm-color-emphasis-200);
+}
+
+/* 加载状态优化 */
+.loadingSpinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--ifm-color-emphasis-200);
+  border-radius: 50%;
+  border-top-color: var(--ifm-color-primary);
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+/* 改进的动画性能 */
+@media (prefers-reduced-motion: reduce) {
+  .noteCard,
+  .tabButton,
+  .tabIndicator,
+  .loadingSpinner {
+    animation: none;
+    transition: none;
+  }
+  
+  .notesGrid {
+    animation: none;
+  }
+  
+  .noteCard:hover {
+    transform: none;
+  }
+}
+
