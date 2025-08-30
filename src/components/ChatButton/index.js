@@ -18,6 +18,9 @@ function ChatButton() {
   const chatWindowRef = useRef(null);
   const logoUrl = useBaseUrl('/img/logo.svg');
 
+  // 检测是否为移动端
+  const isMobile = useCallback(() => window.innerWidth <= 768, []);
+
   // 使用 useMemo 缓存页面信息，避免重复计算
   const currentPageInfo = useMemo(() => {
     const pathname = location.pathname;
@@ -58,29 +61,54 @@ function ChatButton() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, []);
 
-  // 移动端相关逻辑合并
-  const isMobile = useCallback(() => window.innerWidth <= 768, []);
-  
   const preventBodyScroll = useCallback((prevent) => {
-    if (isMobile()) {
-      const body = document.body;
-      if (prevent) {
-        body.style.cssText = 'overflow: hidden; position: fixed; width: 100%;';
-      } else {
-        body.style.cssText = '';
-      }
+    if (!isMobile()) return; // 只在移动端处理
+    
+    const body = document.body;
+    if (prevent) {
+      body.style.cssText = 'overflow: hidden; position: fixed; width: 100%;';
+    } else {
+      body.style.cssText = '';
     }
   }, [isMobile]);
 
-  const toggleChat = useCallback(() => {
-    const newIsOpen = !isOpen;
-    setIsOpen(newIsOpen);
-    preventBodyScroll(newIsOpen);
-    
-    if (newIsOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
+  // 修改点击处理逻辑
+  const handleChatButtonClick = useCallback(() => {
+    if (isMobile()) {
+      // 移动端：跳转到新页面
+      // 保存当前状态到 localStorage
+      const chatState = {
+        messages,
+        currentPageInfo,
+        timestamp: Date.now()
+      };
+      localStorage.setItem('mobileChatState', JSON.stringify(chatState));
+      
+      // 跳转到聊天页面
+      window.location.href = '/chat';
+    } else {
+      // 桌面端：显示弹窗
+      const newIsOpen = !isOpen;
+      setIsOpen(newIsOpen);
+      preventBodyScroll(newIsOpen);
+      
+      if (newIsOpen) {
+        setTimeout(() => inputRef.current?.focus(), 100);
+      }
     }
-  }, [isOpen, preventBodyScroll]);
+  }, [isMobile, isOpen, preventBodyScroll, messages, currentPageInfo]);
+
+  const toggleChat = useCallback(() => {
+    if (!isMobile()) {
+      const newIsOpen = !isOpen;
+      setIsOpen(newIsOpen);
+      preventBodyScroll(newIsOpen);
+      
+      if (newIsOpen) {
+        setTimeout(() => inputRef.current?.focus(), 100);
+      }
+    }
+  }, [isOpen, preventBodyScroll, isMobile]);
 
   // 生成初始消息的函数
   const generateInitialMessage = useCallback((pageInfo) => {
@@ -211,7 +239,7 @@ function ChatButton() {
       const savedIsOpen = loadFromStorage('chatWindowOpen');
       const savedMessages = loadFromStorage('chatMessages');
       
-      if (savedIsOpen) setIsOpen(savedIsOpen);
+      if (savedIsOpen && !isMobile()) setIsOpen(savedIsOpen);
       
       if (savedMessages?.length) {
         const validMessages = savedMessages.map(msg => ({
@@ -231,7 +259,7 @@ function ChatButton() {
       
       setIsInitialized(true);
     }
-  }, [isInitialized, currentPageInfo, loadFromStorage, generateInitialMessage]);
+  }, [isInitialized, currentPageInfo, loadFromStorage, generateInitialMessage, isMobile]);
 
   // 统一的滚动处理
   useEffect(() => {
@@ -243,8 +271,10 @@ function ChatButton() {
 
   // 保存状态
   useEffect(() => {
-    saveToStorage('chatWindowOpen', isOpen);
-  }, [isOpen, saveToStorage]);
+    if (!isMobile()) {
+      saveToStorage('chatWindowOpen', isOpen);
+    }
+  }, [isOpen, saveToStorage, isMobile]);
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -272,19 +302,20 @@ function ChatButton() {
     <div className={styles.chatButtonContainer}>
       <button 
         className={`${styles.chatButton} ${isOpen ? styles.chatButtonActive : ''}`}
-        onClick={toggleChat}
+        onClick={handleChatButtonClick}
         title="AI 聊天助手"
       >
         <img src={logoUrl} alt="Chat" className={styles.chatIcon} />
         <span className={styles.chatBadge}>AI</span>
       </button>
       
-      {isOpen && (
+      {/* 只在桌面端显示弹窗 */}
+      {isOpen && !isMobile() && (
         <div className={styles.chatWindow} ref={chatWindowRef}>
           <div className={styles.chatHeader}>
             <div className={styles.chatHeaderInfo}>
               <div className={styles.chatHeaderTitle}>
-                AI 助手 (LangGraph Agent + 通义千问)
+                AI 助手 
               </div>
               <div className={styles.chatHeaderStatus}>
                 在线 • {currentPageInfo.description}
