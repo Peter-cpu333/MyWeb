@@ -4,7 +4,7 @@ import { useLocation } from '@docusaurus/router';
 import ReactMarkdown from 'react-markdown';
 import { chatWithAI } from '../../utils/aiService';
 import styles from './styles.module.css';
-
+//
 function ChatButton() {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
